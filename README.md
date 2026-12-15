@@ -327,4 +327,3 @@ Core HR, Inventory, Sales, Authentication, and Role-Based Access Control workflo
 
 
 Developed as a full-stack Python Django ERP project.
-
