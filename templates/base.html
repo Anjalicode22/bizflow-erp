@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BizFlow ERP{% endblock %}</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #f5f7fb;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .navbar {
+            background-color: #172337;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .page-container {
+            padding-top: 24px;
+            padding-bottom: 32px;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+
+        .site-footer {
+            background: #fff;
+            border-top: 1px solid #e5e9f0;
+            color: #6c757d;
+            padding: 16px 0;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand" href="/">BizFlow ERP</a>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/hr/">HR & Employees</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/inventory/">Inventory</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/sales/customers/">Customers</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/sales/orders/">Sales Orders</a>
+                    </li>
+                </ul>
+
+                {% if request.user.is_authenticated %}
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="navbar-text text-white">
+                            Welcome, {{ request.user.username }}
+                        </span>
+
+                        <form method="post" action="{% url 'logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">
+                        Login
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container-fluid px-3 px-lg-4 page-container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div
+                        class="alert {% if 'error' in message.tags %}alert-danger{% elif 'success' in message.tags %}alert-success{% elif 'warning' in message.tags %}alert-warning{% else %}alert-info{% endif %} alert-dismissible fade show"
+                        role="alert"
+                    >
+                        {{ message }}
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"
+                        ></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="site-footer mt-auto">
+        <div class="container-fluid px-3 px-lg-4 d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span>&copy; {% now "Y" %} BizFlow ERP</span>
+            <span>One Platform. Every Business Flow.</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

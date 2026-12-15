@@ -1,0 +1,223 @@
+
+{% extends "base.html" %}
+
+{% block title %}Invoice {{ invoice.invoice_number }} | BizFlow ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .invoice-paper {
+        max-width: 950px;
+        margin: 24px auto;
+        padding: 40px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+    }
+
+    .invoice-heading {
+        color: #1d4ed8;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .invoice-meta {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .invoice-table th {
+        background: #f1f5f9;
+        color: #334155;
+        white-space: nowrap;
+    }
+
+    .invoice-total {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1d4ed8;
+    }
+
+    .invoice-actions {
+        max-width: 950px;
+        margin: 0 auto 24px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    @media print {
+        body {
+            background: #fff !important;
+        }
+
+        nav, .navbar, .invoice-actions, footer,
+        .alert, .btn {
+            display: none !important;
+        }
+
+        .container, .invoice-paper {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .invoice-paper {
+            border-radius: 0 !important;
+        }
+
+        .invoice-table thead {
+            display: table-header-group;
+        }
+
+        tr {
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="invoice-actions">
+    <a href="{% url 'sales:order_detail' order.id %}"
+       class="btn btn-outline-secondary">
+        &larr; Back to Order
+    </a>
+
+    <button type="button" class="btn btn-primary"
+            onclick="window.print()">
+        Print / Save as PDF
+    </button>
+</div>
+
+<div class="invoice-paper">
+    <div class="row align-items-start mb-5">
+        <div class="col-sm-7">
+            <h1 class="invoice-heading">BIZFLOW ERP</h1>
+            <p class="text-secondary mb-0">
+                Integrated Business Management System
+            </p>
+            <p class="text-secondary small">
+                Sales Invoice
+            </p>
+        </div>
+
+        <div class="col-sm-5 text-sm-end mt-3 mt-sm-0">
+            <h2 class="fw-bold">INVOICE</h2>
+            <p class="mb-1">
+                <strong>Invoice No:</strong>
+                {{ invoice.invoice_number }}
+            </p>
+            <p class="mb-1">
+                <strong>Invoice Date:</strong>
+                {{ invoice.invoice_date|date:"d M Y" }}
+            </p>
+            <p class="mb-1">
+                <strong>Order No:</strong>
+                {{ order.order_number }}
+            </p>
+            <span class="badge text-bg-success">Invoiced</span>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row my-4">
+        <div class="col-md-6 mb-3">
+            <h6 class="text-secondary text-uppercase">Bill To</h6>
+            <h5 class="fw-bold">{{ customer.name }}</h5>
+
+            {% if customer.billing_address %}
+                <p class="mb-1">{{ customer.billing_address|linebreaksbr }}</p>
+            {% endif %}
+
+            {% if customer.email %}
+                <p class="mb-1">{{ customer.email }}</p>
+            {% endif %}
+
+            {% if customer.phone %}
+                <p class="mb-1">Phone: {{ customer.phone }}</p>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6 text-md-end">
+            <h6 class="text-secondary text-uppercase">Order Information</h6>
+            <p class="mb-1">
+                <strong>Order Created:</strong>
+                {{ order.created_at|date:"d M Y" }}
+            </p>
+            <p class="mb-1">
+                <strong>Order Status:</strong>
+                {{ order.get_status_display }}
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive mt-4">
+        <table class="table table-bordered invoice-table align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Warehouse</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Line Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.product.sku }}</td>
+                    <td>
+                        {% if item.warehouse %}
+                            {{ item.warehouse.name }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td class="text-end">{{ item.quantity }}</td>
+                    <td class="text-end">
+                        ₹{{ item.unit_price|floatformat:2 }}
+                    </td>
+                    <td class="text-end">
+                        ₹{{ item.line_total|floatformat:2 }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-secondary">
+                        No invoice items found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row justify-content-end mt-4">
+        <div class="col-md-5">
+            <div class="d-flex justify-content-between border-top pt-3">
+                <span class="fw-bold">Grand Total</span>
+                <span class="invoice-total">
+                    ₹{{ invoice.total_amount|floatformat:2 }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 pt-4 border-top">
+        <h6 class="fw-bold">Thank you for your business!</h6>
+        <p class="invoice-meta mb-0">
+            This invoice was generated by BizFlow ERP.
+            Please retain it for your records.
+        </p>
+    </div>
+</div>
+{% endblock %}
